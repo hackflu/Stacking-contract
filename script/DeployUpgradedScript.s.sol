@@ -9,7 +9,7 @@ import {DeployScript} from "./DeployScript.s.sol";
 
 contract DeployUpgradedScript is Script {
     function run() public returns (address) {
-        address mostRecentDeployed = DevOpsTools.get_most_recent_deployment("ERC1967Proxy",block.chainid);
+        address mostRecentDeployed = DevOpsTools.get_most_recent_deployment("ERC1967Proxy", block.chainid);
         return upgradeProxy(mostRecentDeployed);
     }
 
@@ -20,20 +20,14 @@ contract DeployUpgradedScript is Script {
     function upgradeProxy(address proxyAddress) internal returns (address) {
         vm.startBroadcast();
         UpgradedStacking newImplementation = new UpgradedStacking();
-        Stacking(payable(proxyAddress)).upgradeToAndCall(
-            address(newImplementation),
-            ""
-        );
+        Stacking(payable(proxyAddress)).upgradeToAndCall(address(newImplementation), "");
 
         vm.stopBroadcast();
 
         return proxyAddress;
     }
 
-    function upgradeTo(
-        address proxyAddress,
-        address newImplementation
-    ) public returns (address) {
+    function upgradeTo(address proxyAddress, address newImplementation) public returns (address) {
         vm.startBroadcast();
 
         Stacking(payable(proxyAddress)).upgradeToAndCall(newImplementation, "");
